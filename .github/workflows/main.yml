@@ -1,0 +1,78 @@
+name: Maven Build
+
+ 
+
+on:
+
+  push:
+
+    branches: [ "main" ]
+
+  pull_request:
+
+    branches: [ "main" ]
+
+  workflow_dispatch:
+
+ 
+
+permissions:
+
+  contents: read
+
+ 
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+
+        uses: actions/checkout@v4
+
+ 
+
+      - name: Set up JDK 17
+
+        uses: actions/setup-java@v4
+
+        with:
+
+          distribution: temurin
+
+          java-version: '17'
+
+          cache: maven
+
+ 
+
+      - name: Build Maven project
+
+        run: mvn --batch-mode --no-transfer-progress clean package
+
+       
+
+      - name: Run Hello World Program
+        run: java -cp target/classes com.example.gittest.App
+
+      
+
+ 
+
+      - name: Upload generated JAR
+
+        if: success()
+
+        uses: actions/upload-artifact@v4
+
+        with:
+
+          name: java-program-jar
+
+          path: target/*.jar
+
+          if-no-files-found: warn
